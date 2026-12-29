@@ -1,0 +1,8 @@
+secrets/
+data/
+demo/
+config.json
+MyTeslaStats.html
+demo.html
+__pycache__/
+*.pyc

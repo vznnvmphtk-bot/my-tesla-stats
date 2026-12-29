@@ -1,0 +1,15 @@
+{
+  "car_name": "My car",
+  "distance_unit": "mi",
+  "temperature_unit": "F",
+  "timezone": "UTC",
+  "region": "NA",
+  "public_key_domain": "",
+  "mode": "both",
+  "original_range_miles": null,
+  "tire_rotation_interval_miles": 6250,
+  "cabin_filter_interval_miles": 20000,
+  "tire_rotation_last_odometer": null,
+  "cabin_filter_last_odometer": null,
+  "port": 8767
+}

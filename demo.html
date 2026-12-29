@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>My Tesla Stats</title>
+<link rel="icon" href="data:,">
+<style>
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:#f3f4f1;color:#18211e;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid #d6dcd7;background:#fff;color:#1c2924;border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;font-weight:600;white-space:nowrap}
+button:hover,.button:hover{background:#edf0ec}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7aa895;outline-offset:2px}
+button.primary,.button.primary{background:#173f34;border-color:#173f34;color:#fff}
+button.primary:hover,.button.primary:hover{background:#0e3027}
+.wrap{max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
+.top{background:#fff;border-bottom:1px solid #e1e5df}
+.top-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:22px;padding-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-mark{width:48px;height:48px;border-radius:14px;background:#173f34;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700;flex:none}
+h1{font-size:30px;line-height:1.1;margin:0 0 5px;letter-spacing:-.6px}
+h2{font-size:19px;margin:0;letter-spacing:-.2px}
+h3{font-size:16px;margin:0}
+p{margin:0}
+.brand p,.card-head p,.section-head p,#footer{color:#64706a;font-size:13px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;background:#edf1ed;color:#425249;font-size:12px;font-weight:650;white-space:nowrap}
+.pill.good{background:#e3f2e8;color:#17643d}
+.pill.warn{background:#fff0d5;color:#8a5600}
+.pill.bad{background:#fce5e1;color:#a32d20}
+nav{display:flex;gap:22px;overflow-x:auto;padding:16px 2px 14px}
+nav a{color:#58665e;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
+nav a:hover{color:#173f34}
+.card{background:#fff;border:1px solid #e1e5df;border-radius:16px;padding:22px;min-width:0;box-shadow:0 1px 2px rgba(20,35,25,.025)}
+.overview{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-bottom:16px}
+.battery-card{background:#173f34;color:#fff;border-color:#173f34;display:flex;flex-direction:column;justify-content:space-between;min-height:260px}
+.battery-card .eyebrow,.battery-card .between{color:#d5e5dc}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:650;color:#647069}
+.battery-main{font-size:88px;font-weight:650;letter-spacing:-4px;line-height:1;margin:20px 0}
+.battery-main small{font-size:36px;letter-spacing:0;margin-left:3px;font-weight:500}
+.bar{height:10px;background:#e8ece6;border-radius:99px;position:relative;margin-bottom:12px}
+.bar>div{height:100%;border-radius:99px;background:#3f8064}
+.battery-card .bar{background:#31594c}
+.battery-card .bar>div{background:#a9d9b8}
+.bar i{position:absolute;top:-4px;width:2px;height:18px;background:#fff;border-radius:2px}
+.between{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#64706a}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.metric{display:flex;flex-direction:column;justify-content:center;padding:18px 20px}
+.value{font-size:30px;font-weight:650;letter-spacing:-.8px;margin:7px 0 3px;font-variant-numeric:tabular-nums}
+.value small{font-size:15px;font-weight:500;letter-spacing:0;color:#64706a;margin-left:4px}
+.value.software{font-size:24px;padding:4px 0;overflow-wrap:anywhere}
+.sub{font-size:12px;color:#6b766f}
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.card-head p{margin-top:4px}
+.tire-diagram{display:grid;grid-template-columns:1fr 112px 1fr;grid-template-rows:repeat(2,minmax(100px,1fr));align-items:center;gap:8px 14px;max-width:480px;margin:0 auto}
+.tire{padding:12px 14px;border-radius:12px;background:#f6f7f4;border:1px solid #eceee9}
+.tire .name{font-size:12px;color:#637068}
+.tire .pressure{font-size:29px;font-weight:650;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.tire .pressure small{font-size:13px;font-weight:500;color:#657168;margin-left:3px}
+.tire .rec{font-size:11px;color:#6b766f}
+.tire.warning{background:#fff0d5;border-color:#efd19c}
+.car{grid-column:2;grid-row:1/3;height:100%;display:grid;place-items:center}
+.car svg{width:112px;height:220px}
+.fl{grid-column:1;grid-row:1}.fr{grid-column:3;grid-row:1}.rl{grid-column:1;grid-row:2}.rr{grid-column:3;grid-row:2}
+.context{margin-top:16px;padding:12px 14px;background:#f6f7f4;border-radius:10px;font-size:13px;color:#536159}
+.context strong{color:#26352d}
+.eff-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:8px 0}
+.big{font-size:42px;font-weight:650;letter-spacing:-1px;line-height:1.15}
+.small-head{margin-top:24px;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef0ec;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:#5f6c64}
+#trends{margin-top:30px;margin-bottom:16px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+.section-head p{margin-top:4px}
+.range-select{font-size:13px;color:#5f6c64;display:flex;align-items:center;gap:8px}
+select,input{border:1px solid #d2d9d2;border-radius:9px;background:#fff;color:#18211e;padding:8px 10px;min-height:38px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:#6c776f;font-size:11px;font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12px;color:#536159}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.empty{min-height:100px;display:flex;align-items:center;justify-content:center;text-align:center;color:#6b766f;background:#f7f8f5;border:1px dashed #dce2da;border-radius:12px;padding:18px;font-size:13px}
+.chart-note{font-size:12px;color:#6b766f;margin-top:8px}
+.single-chart .chart{opacity:1}
+#fsd,#usage{margin-bottom:16px}
+.fsd-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:12px;margin-bottom:20px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#435149}
+.range-select{flex-direction:row;font-weight:400}
+input{width:100%;min-width:0}
+.grid.inner{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #edf0ea;white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#68746c;font-weight:650}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.table-wrap{overflow-x:auto}
+.list-item{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #eef0ec}
+.list-item:first-child{padding-top:0}.list-item:last-child{border-bottom:0;padding-bottom:0}
+.list-item strong{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+.list-item time{font-size:12px;color:#6b766f;white-space:nowrap}
+.list-item .code{font-size:11px;color:#7a857e;overflow-wrap:anywhere;margin-top:3px}
+.usage-total{font-size:28px;font-weight:650}
+.usage-bar{margin-top:4px}
+#usage-detail{margin-top:16px}
+footer{padding:8px 2px 30px}
+.notice{padding:12px 15px;border-radius:11px;background:#e8f1ea;color:#204e37;margin-top:14px;font-size:13px;display:flex;justify-content:space-between;gap:12px}
+.notice.warn{background:#fff3dc;color:#7a4d08}
+.notice.error,.error{color:#a32d20}
+.notice.error{background:#fce9e5}
+#notices nav,#notices{ }
+dialog{width:min(480px,calc(100% - 28px));border:1px solid #dce2da;border-radius:16px;padding:24px;color:#18211e;background:#fff;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(15,25,20,.4)}
+#connect-form,#paste-form{display:grid;gap:14px}
+.dialog-actions{display:flex;justify-content:flex-end}
+#paste-form{margin-top:16px}
+#paste-form button:first-of-type{background:#173f34;color:#fff;border-color:#173f34}
+button.icon{min-height:34px;width:34px;padding:0;font-size:21px}
+#connect-status:not(:empty){margin-top:14px;font-size:13px}
+.fsd-stat{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.fsd-stat b{font-size:36px;letter-spacing:-1px}
+.delete{min-height:28px;padding:3px 8px;font-size:12px;font-weight:500}
+body.offline .online{display:none!important}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .overview{grid-template-columns:1fr}
+ .battery-card{min-height:210px}
+ .battery-main{font-size:72px;margin:14px 0}
+ .grid.two{grid-template-columns:1fr}
+ .top-inner{align-items:flex-start;flex-direction:column}
+ .actions{justify-content:flex-start}
+}
+@media(max-width:520px){
+ .wrap{padding-left:12px;padding-right:12px}
+ .card{padding:16px;border-radius:13px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .overview{gap:10px}
+ .value{font-size:24px}
+ .value.software{font-size:18px}
+ .tire-diagram{grid-template-columns:1fr 62px 1fr;gap:8px}
+ .tire{padding:9px}
+ .tire .pressure{font-size:23px}
+ .car svg{width:62px}
+ .fsd-form{grid-template-columns:1fr 1fr}
+ .fsd-form label:first-child{grid-column:1/-1}
+ .fsd-form button{grid-column:1/-1}
+ .list-item{flex-direction:column;gap:4px}
+ .metric{padding:14px}
+ .actions button,.actions .button{min-height:36px;padding:6px 10px;font-size:13px}
+}
+
+.product{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5d6b64;font-weight:700}
+.demo-banner{background:#8a4b08;color:#fff;text-align:center;padding:10px 16px;font-weight:700}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.insights{margin:0;padding-left:18px;display:grid;gap:8px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.settings button{grid-column:1/-1}
+#insights{margin-bottom:16px}
+@media(max-width:850px){.grid.three{grid-template-columns:1fr}.settings{grid-template-columns:1fr}}
+
+</style>
+<script id="embedded-data" type="application/json">{"generated_at": 1798518777.5995822, "demo": true, "car": "Example car", "config": {"car_name": "Example car", "distance_unit": "mi", "temperature_unit": "F", "timezone": "UTC", "region": "NA", "public_key_domain": "", "mode": "both", "original_range_miles": 325, "tire_rotation_interval_miles": 6250, "cabin_filter_interval_miles": 20000, "tire_rotation_last_odometer": 8000, "cabin_filter_last_odometer": 10000, "port": 8767}, "latest": {"collected_at": 1798587177.5945837, "time": 1798587177.5945837, "vehicle_time": 1798587177.5945837, "charge_time": 1798587177.5945837, "source": "vehicle_data_cached", "battery": 68.3, "range": 211.79, "full_range": 310.0, "odometer": 13068.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 6.228134191296796, "outside_c": 3.2, "inside": 43.21064154433424, "outside": 37.76, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 45.819042743406754, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.66518780287644, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.363242019922, "normalized_psi": 42.649630968482484, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 45.511332862346144, "recommended": 42.0609439417, "hard": false, "soft": false}}}, "history": [{"collected_at": 1795044777.5945837, "time": 1795044777.5945837, "vehicle_time": 1795044777.5945837, "charge_time": 1795044777.5945837, "source": "vehicle_data", "battery": 80.0, "range": 248.0, "full_range": 310.0, "odometer": 12018.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": 7.0, "outside_c": 4.0, "inside": 44.6, "outside": 39.2, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 45.64436493646205, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.49095410183981, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 45.3375432672176, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 45.3375432672176, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795131177.5945837, "time": 1795131177.5945837, "vehicle_time": 1795131177.5945837, "charge_time": 1795131177.5945837, "source": "vehicle_data_cached", "battery": 72.9, "range": 225.93, "full_range": 310.0, "odometer": 12042.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 8.65896132693415, "outside_c": 5.7, "inside": 47.58613038848147, "outside": 42.260000000000005, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 45.276502464193854, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.12402689375974, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 44.97155132332565, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 44.97155132332565, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795217577.5945837, "time": 1795217577.5945837, "vehicle_time": 1795217577.5945837, "charge_time": 1795217577.5945837, "source": "vehicle_data_cached", "battery": 64.1, "range": 198.65, "full_range": 310.0, "odometer": 12072.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 10.271946967961522, "outside_c": 7.3, "inside": 50.48950454233074, "outside": 45.14, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.93435290476183, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 44.782747225262625, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 44.63114154576344, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 44.63114154576344, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795303977.5945837, "time": 1795303977.5945837, "vehicle_time": 1795303977.5945837, "charge_time": 1795303977.5945837, "source": "vehicle_data", "battery": 53.6, "range": 166.16, "full_range": 310.0, "odometer": 12108.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 11.79425538604203, "outside_c": 8.8, "inside": 53.22965969487565, "outside": 47.84, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.617114460508795, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 44.46631533720483, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 44.315516213900885, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 44.315516213900885, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795390377.5945837, "time": 1795390377.5945837, "vehicle_time": 1795390377.5945837, "charge_time": 1795390377.5945837, "source": "vehicle_data_cached", "battery": 75.6, "range": 234.36, "full_range": 310.0, "odometer": 12150.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": 13.18369803069737, "outside_c": 10.2, "inside": 55.730656455255264, "outside": 50.36, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.32405562781174, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 44.17400158575933, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 44.023947543706925, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 44.023947543706925, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795476777.5945837, "time": 1795476777.5945837, "vehicle_time": 1795476777.5945837, "charge_time": 1795476777.5945837, "source": "vehicle_data_cached", "battery": 70.2, "range": 217.5, "full_range": 310.0, "odometer": 12168.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 14.401768531960371, "outside_c": 11.4, "inside": 57.92318335752867, "outside": 52.52, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.0751575545263, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.925736318133566, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 43.77631508174085, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.77631508174085, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795563177.5945837, "time": 1795563177.5945837, "vehicle_time": 1795563177.5945837, "charge_time": 1795563177.5945837, "source": "vehicle_data", "battery": 69.8, "range": 216.26, "full_range": 310.0, "odometer": 12168.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 15.414709848078965, "outside_c": 12.4, "inside": 59.74647772654214, "outside": 54.32, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.869340508283855, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.72044254710175, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 43.571544585919646, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.571544585919646, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795649577.5945837, "time": 1795649577.5945837, "vehicle_time": 1795649577.5945837, "charge_time": 1795649577.5945837, "source": "vehicle_data_cached", "battery": 61.0, "range": 188.98, "full_range": 310.0, "odometer": 12198.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 16.19444979253755, "outside_c": 13.2, "inside": 61.15000962656759, "outside": 55.76, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.7057218862946, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.5572399138289, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 43.40875794136322, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.40875794136322, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795735977.5945837, "time": 1795735977.5945837, "vehicle_time": 1795735977.5945837, "charge_time": 1795735977.5945837, "source": "vehicle_data_cached", "battery": 80.0, "range": 248.0, "full_range": 310.0, "odometer": 12234.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": 16.719379013633127, "outside_c": 13.7, "inside": 62.09488222453963, "outside": 56.66, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.60392369580079, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.455700537998624, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 43.30747738019647, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.30747738019647, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795822377.5945837, "time": 1795822377.5945837, "vehicle_time": 1795822377.5945837, "charge_time": 1795822377.5945837, "source": "vehicle_data", "battery": 67.8, "range": 210.3, "full_range": 310.0, "odometer": 12276.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 16.974949866040546, "outside_c": 14.0, "inside": 62.55490975887299, "outside": 57.2, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.543014947380996, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.3949466457423, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 43.24687834410362, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.24687834410362, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795908777.5945837, "time": 1795908777.5945837, "vehicle_time": 1795908777.5945837, "charge_time": 1795908777.5945837, "source": "vehicle_data_cached", "battery": 62.4, "range": 193.44, "full_range": 310.0, "odometer": 12294.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 16.95407957751765, "outside_c": 14.0, "inside": 62.51734323953177, "outside": 57.2, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.543014947380996, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.3949466457423, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 42.0609439417, "normalized_psi": 43.24687834410362, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.24687834410362, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1795995177.5945837, "time": 1795995177.5945837, "vehicle_time": 1795995177.5945837, "charge_time": 1795995177.5945837, "source": "vehicle_data_cached", "battery": 55.3, "range": 171.37, "full_range": 310.0, "odometer": 12318.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 16.657346537575, "outside_c": 13.7, "inside": 61.983223767634996, "outside": 56.66, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.60392369580079, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.455700537998624, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.973921299062006, "normalized_psi": 43.21854348551518, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.30747738019647, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796081577.5945837, "time": 1796081577.5945837, "vehicle_time": 1796081577.5945837, "charge_time": 1796081577.5945837, "source": "vehicle_data", "battery": 77.3, "range": 239.57, "full_range": 310.0, "odometer": 12348.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": 16.092974268256818, "outside_c": 13.1, "inside": 60.967353682862274, "outside": 55.58, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.7261241996173, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.57759035572018, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.886898656424, "normalized_psi": 43.25081589914653, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.42905651182307, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796167977.5945837, "time": 1796167977.5945837, "vehicle_time": 1796167977.5945837, "charge_time": 1796167977.5945837, "source": "vehicle_data_cached", "battery": 76.9, "range": 238.33, "full_range": 310.0, "odometer": 12348.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 15.276603521259606, "outside_c": 12.3, "inside": 59.49788633826729, "outside": 54.14, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 43.889857320513066, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.7409071967942, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.799876013786005, "normalized_psi": 43.323846850381386, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.59195707307534, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796254377.5945837, "time": 1796254377.5945837, "vehicle_time": 1796254377.5945837, "charge_time": 1796254377.5945837, "source": "vehicle_data_cached", "battery": 64.7, "range": 200.63, "full_range": 310.0, "odometer": 12390.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 14.230858817383245, "outside_c": 11.2, "inside": 57.61554587128984, "outside": 52.16, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.11649467958662, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 43.96696834649166, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.712853371148, "normalized_psi": 43.45857881396883, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 43.817442013396715, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796340777.5945837, "time": 1796340777.5945837, "vehicle_time": 1796340777.5945837, "charge_time": 1796340777.5945837, "source": "vehicle_data", "battery": 59.3, "range": 183.77, "full_range": 310.0, "odometer": 12408.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 12.984721441039564, "outside_c": 10.0, "inside": 55.372498593871214, "outside": 50.0, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.36574374762654, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 44.21558371649268, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.62583072851, "normalized_psi": 43.61494359195729, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 44.06542368535884, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796427177.5945837, "time": 1796427177.5945837, "vehicle_time": 1796427177.5945837, "charge_time": 1796427177.5945837, "source": "vehicle_data_cached", "battery": 80.0, "range": 248.0, "full_range": 310.0, "odometer": 12432.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": 11.57272626635812, "outside_c": 8.6, "inside": 52.83090727944462, "outside": 47.48, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.65921775382592, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 44.5083115858914, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.538808085872, "normalized_psi": 43.81414321339263, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 44.35740541795689, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796513577.5945837, "time": 1796513577.5945837, "vehicle_time": 1796513577.5945837, "charge_time": 1796513577.5945837, "source": "vehicle_data_cached", "battery": 71.2, "range": 220.72, "full_range": 310.0, "odometer": 12462.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 10.034004673678561, "outside_c": 7.0, "inside": 50.06120841262141, "outside": 44.6, "software": "2026.32.1", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 44.99820825322312, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 44.84644022603928, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.451785443234, "normalized_psi": 44.057246484683375, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 44.69467219885546, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796599977.5945837, "time": 1796599977.5945837, "vehicle_time": 1796599977.5945837, "charge_time": 1796599977.5945837, "source": "vehicle_data", "battery": 60.7, "range": 188.23, "full_range": 310.0, "odometer": 12498.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 8.411200080598672, "outside_c": 5.4, "inside": 47.14016014507761, "outside": 41.72, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 45.34109309689627, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.18845330936961, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.364762800596, "normalized_psi": 44.30314254171502, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 45.03581352184296, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796686377.5945837, "time": 1796686377.5945837, "vehicle_time": 1796686377.5945837, "charge_time": 1796686377.5945837, "source": "vehicle_data_cached", "battery": 48.6, "range": 150.54, "full_range": 310.0, "odometer": 12540.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 6.749286142048309, "outside_c": 3.7, "inside": 44.14871505568696, "outside": 38.660000000000004, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 45.70975081141577, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.55617373785409, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.277740157958, "normalized_psi": 44.57328046705938, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 45.402596664292425, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796772777.5945837, "time": 1796772777.5945837, "vehicle_time": 1796772777.5945837, "charge_time": 1796772777.5945837, "source": "vehicle_data_cached", "battery": 70.6, "range": 218.74, "full_range": 310.0, "odometer": 12540.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": 5.094320371245146, "outside_c": 2.1, "inside": 41.16977666824126, "outside": 35.78, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 46.06088265991082, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.90641285858275, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.19071751532, "normalized_psi": 44.82512424928631, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 45.75194305725469, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796859177.5945837, "time": 1796859177.5945837, "vehicle_time": 1796859177.5945837, "charge_time": 1796859177.5945837, "source": "vehicle_data", "battery": 63.4, "range": 196.66, "full_range": 310.0, "odometer": 12564.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 3.4921677231038015, "outside_c": 0.5, "inside": 38.28590190158684, "outside": 32.9, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 46.41612056327592, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 46.26074759482881, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.103694872682006, "normalized_psi": 45.07991303463084, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 46.10537462638172, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1796945577.5945837, "time": 1796945577.5945837, "vehicle_time": 1796945577.5945837, "charge_time": 1796945577.5945837, "source": "vehicle_data_cached", "battery": 54.6, "range": 169.38, "full_range": 310.0, "odometer": 12594.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 1.9872295141165521, "outside_c": -1.0, "inside": 35.57701312540979, "outside": 30.2, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 46.75294963123445, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 46.596720298823826, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 41.016672230044, "normalized_psi": 45.315639773056766, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 46.440490966413215, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797031977.5945837, "time": 1797031977.5945837, "vehicle_time": 1797031977.5945837, "charge_time": 1797031977.5945837, "source": "vehicle_data_cached", "battery": 44.2, "range": 136.9, "full_range": 310.0, "odometer": 12630.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 0.6212129048314807, "outside_c": -2.4, "inside": 33.118183228696665, "outside": 27.68, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.070690681959206, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 46.91365351551211, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.929649587406004, "normalized_psi": 45.531726450777725, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 46.75661634906503, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797118377.5945837, "time": 1797118377.5945837, "vehicle_time": 1797118377.5945837, "charge_time": 1797118377.5945837, "source": "vehicle_data", "battery": 66.2, "range": 205.1, "full_range": 310.0, "odometer": 12672.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": -0.5680249530792825, "outside_c": -3.6, "inside": 30.977555084457293, "outside": 25.52, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.34566715689281, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.18793088230348, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.842626944768, "normalized_psi": 45.70520990116394, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 47.03019460771418, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797204777.5945837, "time": 1797204777.5945837, "vehicle_time": 1797204777.5945837, "charge_time": 1797204777.5945837, "source": "vehicle_data_cached", "battery": 60.7, "range": 188.23, "full_range": 310.0, "odometer": 12690.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -1.5475260723883988, "outside_c": -4.5, "inside": 29.21445306970088, "outside": 23.9, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.55351160297955, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.39524689865961, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.75560430213, "normalized_psi": 45.812599855460306, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 47.23698219433969, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797291177.5945837, "time": 1797291177.5945837, "vehicle_time": 1797291177.5945837, "charge_time": 1797291177.5945837, "source": "vehicle_data_cached", "battery": 53.6, "range": 166.16, "full_range": 310.0, "odometer": 12714.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -2.290145012707619, "outside_c": -5.3, "inside": 27.877738977126285, "outside": 22.46, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.739434803585794, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.58069740274371, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.668581659492, "normalized_psi": 45.89808095381773, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 47.421960001901645, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797377577.5945837, "time": 1797377577.5945837, "vehicle_time": 1797377577.5945837, "charge_time": 1797377577.5945837, "source": "vehicle_data", "battery": 53.2, "range": 164.92, "full_range": 310.0, "odometer": 12714.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -2.77530117665097, "outside_c": -5.8, "inside": 27.004457882028255, "outside": 21.560000000000002, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.85620184080964, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.6971675680752, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.581559016854, "normalized_psi": 45.915983713449606, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 47.53813329534078, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797463977.5945837, "time": 1797463977.5945837, "vehicle_time": 1797463977.5945837, "charge_time": 1797463977.5945837, "source": "vehicle_data_cached", "battery": 75.2, "range": 233.12, "full_range": 310.0, "odometer": 12750.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": -2.9895491709792825, "outside_c": -6.0, "inside": 26.618811492237292, "outside": 21.2, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.903031039268036, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.743877706625135, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.494536374216, "normalized_psi": 45.86586838143897, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 47.58472437398225, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797550377.5945837, "time": 1797550377.5945837, "vehicle_time": 1797550377.5945837, "charge_time": 1797550377.5945837, "source": "vehicle_data_cached", "battery": 63.0, "range": 195.42, "full_range": 310.0, "odometer": 12792.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -8.926951426001528, "outside_c": -11.9, "inside": 15.931487433197251, "outside": 10.579999999999998, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 49.316748524939534, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 49.154000916076185, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.407513731578, "normalized_psi": 47.13593056617068, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 48.991253307212844, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797636777.5945837, "time": 1797636777.5945837, "vehicle_time": 1797636777.5945837, "charge_time": 1797636777.5945837, "source": "vehicle_data", "battery": 57.6, "range": 178.56, "full_range": 310.0, "odometer": 12810.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -8.589242746631385, "outside_c": -11.6, "inside": 16.539363056063507, "outside": 11.120000000000001, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 49.243325490883024, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 49.08076455486486, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.32049108894, "normalized_psi": 46.9674723866288, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 48.918203618846704, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797723177.5945837, "time": 1797723177.5945837, "vehicle_time": 1797723177.5945837, "charge_time": 1797723177.5945837, "source": "vehicle_data_cached", "battery": 50.5, "range": 156.49, "full_range": 310.0, "odometer": 12834.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -7.9857822348072975, "outside_c": -11.0, "inside": 17.625591977346865, "outside": 12.2, "software": "2026.38.4", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 49.0969835671961, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 48.934794695116935, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.233468446302005, "normalized_psi": 46.72902603484049, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 48.77260582303779, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797809577.5945837, "time": 1797809577.5945837, "vehicle_time": 1797809577.5945837, "charge_time": 1797809577.5945837, "source": "vehicle_data_cached", "battery": 72.5, "range": 224.69, "full_range": 310.0, "odometer": 12864.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": -7.1332939156758, "outside_c": -10.1, "inside": 19.16007095178356, "outside": 13.82, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 48.878722418325246, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 48.71708845970311, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.146445803664, "normalized_psi": 46.42188624726897, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 48.555454501080995, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797895977.5945837, "time": 1797895977.5945837, "vehicle_time": 1797895977.5945837, "charge_time": 1797895977.5945837, "source": "vehicle_data", "battery": 62.0, "range": 192.2, "full_range": 310.0, "odometer": 12900.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -6.055403255703919, "outside_c": -9.1, "inside": 21.100274139732946, "outside": 15.620000000000001, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 48.63795505449898, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 48.476933229785665, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 40.059423161026004, "normalized_psi": 46.09381022402869, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 48.31591140507236, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1797982377.5945837, "time": 1797982377.5945837, "vehicle_time": 1797982377.5945837, "charge_time": 1797982377.5945837, "source": "vehicle_data_cached", "battery": 61.6, "range": 190.96, "full_range": 310.0, "odometer": 12900.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -4.781982417443089, "outside_c": -7.8, "inside": 23.39243164860244, "outside": 17.96, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 48.327670481026786, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 48.16743753278653, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.972400518388, "normalized_psi": 45.69985012988673, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 48.00720458454629, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1798068777.5945837, "time": 1798068777.5945837, "vehicle_time": 1798068777.5945837, "charge_time": 1798068777.5945837, "source": "vehicle_data_cached", "battery": 56.2, "range": 174.1, "full_range": 310.0, "odometer": 12918.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -3.3483223962507713, "outside_c": -6.3, "inside": 25.97301968674861, "outside": 20.66, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.97340645358987, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.81407419645833, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.88537787575, "normalized_psi": 45.26475808235381, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 47.6547419393268, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1798155177.5945837, "time": 1798155177.5945837, "vehicle_time": 1798155177.5945837, "charge_time": 1798155177.5945837, "source": "vehicle_data", "battery": 78.2, "range": 242.3, "full_range": 310.0, "odometer": 12942.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": -1.7941549819892586, "outside_c": -4.8, "inside": 28.770521032419335, "outside": 23.36, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.623102895995736, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.46466126075985, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.798355233112, "normalized_psi": 44.834530115844174, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 47.30621962552397, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1798241577.5945837, "time": 1798241577.5945837, "vehicle_time": 1798241577.5945837, "charge_time": 1798241577.5945837, "source": "vehicle_data_cached", "battery": 69.4, "range": 215.02, "full_range": 310.0, "odometer": 12972.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": -0.1625516506022966, "outside_c": -3.2, "inside": 31.707407028915867, "outside": 26.240000000000002, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 47.25373669990907, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 47.096234151972226, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.711332590474, "normalized_psi": 44.38719032745861, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 46.93873160403539, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1798327977.5945837, "time": 1798327977.5945837, "vehicle_time": 1798327977.5945837, "charge_time": 1798327977.5945837, "source": "vehicle_data_cached", "battery": 58.9, "range": 182.53, "full_range": 310.0, "odometer": 13008.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 1.5012700988217276, "outside_c": -1.5, "inside": 34.70228617787911, "outside": 29.3, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 46.86605261233372, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 46.709535723632996, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.624309947836, "normalized_psi": 43.923535104760255, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 46.55301883493229, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1798414377.5945837, "time": 1798414377.5945837, "vehicle_time": 1798414377.5945837, "charge_time": 1798414377.5945837, "source": "vehicle_data", "battery": 46.7, "range": 144.83, "full_range": 310.0, "odometer": 13050.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 3.1511998808781554, "outside_c": 0.2, "inside": 37.67215978558068, "outside": 32.36, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 46.483190642547854, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 46.32764715319153, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.537287305198, "normalized_psi": 43.46564694903528, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 46.172103663835216, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1798500777.5945837, "time": 1798500777.5945837, "vehicle_time": 1798500777.5945837, "charge_time": 1798500777.5945837, "source": "vehicle_data_cached", "battery": 68.7, "range": 213.03, "full_range": 310.0, "odometer": 13068.0, "limit": 80.0, "charging": "Charging", "energy_added": 14.5, "charge_rate": 28.0, "charger_power": 7.0, "inside_c": 4.7415123057122, "outside_c": 1.7, "inside": 40.53472215028196, "outside": 35.06, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 46.1493043919973, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.9946097847004, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.450264662559995, "normalized_psi": 43.05541224605954, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 45.83991517740352, "recommended": 42.0609439417, "hard": false, "soft": false}}}, {"collected_at": 1798587177.5945837, "time": 1798587177.5945837, "vehicle_time": 1798587177.5945837, "charge_time": 1798587177.5945837, "source": "vehicle_data_cached", "battery": 68.3, "range": 211.79, "full_range": 310.0, "odometer": 13068.0, "limit": 80.0, "charging": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "inside_c": 6.228134191296796, "outside_c": 3.2, "inside": 43.21064154433424, "outside": 37.76, "software": "2026.44.2", "tires": {"fl": {"psi": 42.35101941716, "normalized_psi": 45.819042743406754, "recommended": 42.0609439417, "hard": false, "soft": false}, "fr": {"psi": 42.205981679429996, "normalized_psi": 45.66518780287644, "recommended": 42.0609439417, "hard": false, "soft": false}, "rl": {"psi": 39.363242019922, "normalized_psi": 42.649630968482484, "recommended": 42.0609439417, "hard": false, "soft": false}, "rr": {"psi": 42.0609439417, "normalized_psi": 45.511332862346144, "recommended": 42.0609439417, "hard": false, "soft": false}}}], "driving": {"daily": [{"date": "2026-11-18", "miles": 0.45066817118061914, "estimated": true}, {"date": "2026-11-19", "miles": 24.112667042795152, "estimated": true}, {"date": "2026-11-20", "miles": 30.112667042795156, "estimated": true}, {"date": "2026-11-21", "miles": 36.11266704279515, "estimated": true}, {"date": "2026-11-22", "miles": 41.54933182881938, "estimated": true}, {"date": "2026-11-23", "miles": 17.661998871614536, "estimated": true}, {"date": "2026-11-24", "miles": 0.5633352139757739, "estimated": true}, {"date": "2026-11-25", "miles": 30.112667042795156, "estimated": true}, {"date": "2026-11-26", "miles": 36.11266704279515, "estimated": true}, {"date": "2026-11-27", "miles": 41.54933182881938, "estimated": true}, {"date": "2026-11-28", "miles": 18.112667042795156, "estimated": true}, {"date": "2026-11-29", "miles": 24.112667042795152, "estimated": true}, {"date": "2026-11-30", "miles": 29.436664786024227, "estimated": true}, {"date": "2026-12-01", "miles": 0.7886692995660834, "estimated": true}, {"date": "2026-12-02", "miles": 41.54933182881938, "estimated": true}, {"date": "2026-12-03", "miles": 18.112667042795156, "estimated": true}, {"date": "2026-12-04", "miles": 24.112667042795152, "estimated": true}, {"date": "2026-12-05", "miles": 30.112667042795156, "estimated": true}, {"date": "2026-12-06", "miles": 36.11266704279515, "estimated": true}, {"date": "2026-12-07", "miles": 41.21133070043392, "estimated": true}, {"date": "2026-12-08", "miles": 0.45066817118061914, "estimated": true}, {"date": "2026-12-09", "miles": 24.112667042795152, "estimated": true}, {"date": "2026-12-10", "miles": 30.112667042795156, "estimated": true}, {"date": "2026-12-11", "miles": 36.11266704279515, "estimated": true}, {"date": "2026-12-12", "miles": 41.54933182881938, "estimated": true}, {"date": "2026-12-13", "miles": 18.112667042795156, "estimated": true}, {"date": "2026-12-14", "miles": 23.54933182881938, "estimated": true}, {"date": "2026-12-15", "miles": 0.6760022567709287, "estimated": true}, {"date": "2026-12-16", "miles": 36.11266704279515, "estimated": true}, {"date": "2026-12-17", "miles": 41.54933182881938, "estimated": true}, {"date": "2026-12-18", "miles": 18.112667042795156, "estimated": true}, {"date": "2026-12-19", "miles": 24.112667042795152, "estimated": true}, {"date": "2026-12-20", "miles": 30.112667042795156, "estimated": true}, {"date": "2026-12-21", "miles": 35.32399774322907, "estimated": true}, {"date": "2026-12-22", "miles": 0.33800112838546437, "estimated": true}, {"date": "2026-12-23", "miles": 18.112667042795156, "estimated": true}, {"date": "2026-12-24", "miles": 24.112667042795152, "estimated": true}, {"date": "2026-12-25", "miles": 30.112667042795156, "estimated": true}, {"date": "2026-12-26", "miles": 36.11266704279515, "estimated": true}, {"date": "2026-12-27", "miles": 41.54933182881938, "estimated": true}, {"date": "2026-12-28", "miles": 17.661998871614536, "estimated": true}, {"date": "2026-12-29", "miles": 0.0, "estimated": false}], "total_miles": 1050.0, "miles_per_day": 25.0, "rated_per_mile": 0.9099739583333332, "efficiency_miles": 768.0, "observed_days": 42}, "charging": {"state": "Disconnected", "energy_added": 0.0, "charge_rate": 0.0, "charger_power": 0.0, "limit": 80.0, "sessions": [{"start": 1795044777.5945837, "end": 1795044777.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 80.0, "end_battery": 80.0}, {"start": 1795390377.5945837, "end": 1795390377.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 75.6, "end_battery": 75.6}, {"start": 1795735977.5945837, "end": 1795735977.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 80.0, "end_battery": 80.0}, {"start": 1796081577.5945837, "end": 1796081577.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 77.3, "end_battery": 77.3}, {"start": 1796427177.5945837, "end": 1796427177.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 80.0, "end_battery": 80.0}, {"start": 1796772777.5945837, "end": 1796772777.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 70.6, "end_battery": 70.6}, {"start": 1797118377.5945837, "end": 1797118377.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 66.2, "end_battery": 66.2}, {"start": 1797463977.5945837, "end": 1797463977.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 75.2, "end_battery": 75.2}, {"start": 1797809577.5945837, "end": 1797809577.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 72.5, "end_battery": 72.5}, {"start": 1798155177.5945837, "end": 1798155177.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 78.2, "end_battery": 78.2}, {"start": 1798500777.5945837, "end": 1798500777.5945837, "energy_added": 14.5, "max_power": 7.0, "max_rate": 28.0, "start_battery": 68.7, "end_battery": 68.7}]}, "drain": {"events": [{"start": 1795476777.5945837, "end": 1795563177.5945837, "hours": 24.0, "battery_drop": 0.4000000000000057, "pct_per_day": 0.4000000000000057, "range_drop": 1.240000000000009}, {"start": 1797291177.5945837, "end": 1797377577.5945837, "hours": 24.0, "battery_drop": 0.3999999999999986, "pct_per_day": 0.3999999999999986, "range_drop": 1.240000000000009}, {"start": 1797895977.5945837, "end": 1797982377.5945837, "hours": 24.0, "battery_drop": 0.3999999999999986, "pct_per_day": 0.3999999999999986, "range_drop": 1.2399999999999807}], "avg_pct_per_day": 0.40000000000000097, "count": 3}, "health": {"estimated_full_range": 310.0, "original_range_miles": 325, "health_pct": 95.38461538461539, "samples": 42}, "leaks": {"fl": {"name": "Front left", "status": "ok", "change": 0.17467780694470747, "per_week": 0.02982304021007201, "latest": 42.35101941716, "normalized": 45.819042743406754}, "fr": {"name": "Front right", "status": "ok", "change": 0.17423370103662705, "per_week": 0.029747217250155836, "latest": 42.205981679429996, "normalized": 45.66518780287644}, "rl": {"name": "Rear left", "status": "watch", "change": -2.687912298735114, "per_week": -0.45891185588160477, "latest": 39.363242019922, "normalized": 42.649630968482484}, "rr": {"name": "Rear right", "status": "ok", "change": 0.17378959512854664, "per_week": 0.02967139429023967, "latest": 42.0609439417, "normalized": 45.511332862346144}}, "efficiency_temp": [{"label": "Below 32°F", "miles": 354.0, "rated_used": 322.15000000000003, "rated_per_mile": 0.9100282485875707}, {"label": "32–50°F", "miles": 222.0, "rated_used": 201.38000000000002, "rated_per_mile": 0.9071171171171172}, {"label": "50–70°F", "miles": 192.0, "rated_used": 175.33, "rated_per_mile": 0.9131770833333334}, {"label": "70–85°F", "miles": 0.0, "rated_used": 0.0, "rated_per_mile": null}, {"label": "Above 85°F", "miles": 0.0, "rated_used": 0.0, "rated_per_mile": null}], "software": [{"version": "2026.44.2", "first_seen": 1797809577.5945837}, {"version": "2026.38.4", "first_seen": 1796599977.5945837}, {"version": "2026.32.1", "first_seen": 1795044777.5945837}], "reminders": [{"key": "tire_rotation", "label": "Tire rotation", "interval_miles": 6250, "last_odometer": 8000, "due_odometer": 14250.0, "remaining_miles": 1182.0, "status": "ok"}, {"key": "cabin_filter", "label": "Cabin filter", "interval_miles": 20000, "last_odometer": 10000, "due_odometer": 30000.0, "remaining_miles": 16932.0, "status": "ok"}], "alerts": {"collected_at": 1798518777.5945837, "items": [{"time": 1798345977.0, "name": "EXAMPLE_tirePressure", "text": "Example: rear tire pressure is lower than usual"}, {"time": 1798086777.0, "name": "EXAMPLE_charge", "text": "Example: charging session completed"}]}, "service": {"collected_at": 1798518777.5945837, "items": [{"time": 1781276400.0, "type": "service_center", "status": "delivered", "location": "Example Service Center"}, {"time": 1762182000.0, "type": "mobile", "status": "delivered", "location": "Example Mobile Service"}]}, "fsd": [{"id": "demo1", "date": "2026-12-08", "fsd_miles": 420, "total_miles": 980}, {"id": "demo2", "date": "2026-12-15", "fsd_miles": 610, "total_miles": 1280}, {"id": "demo3", "date": "2026-12-22", "fsd_miles": 790, "total_miles": 1510}, {"id": "demo4", "date": "2026-12-28", "fsd_miles": 940, "total_miles": 1720}], "usage": {"month": "2026-12", "requests": 46, "cost": 0.028, "limit": 8.0, "endpoints": [{"endpoint": "recent_alerts", "requests": 6, "cost": 0.0}, {"endpoint": "service_history", "requests": 2, "cost": 0.0}, {"endpoint": "vehicle_data", "requests": 14, "cost": 0.028}, {"endpoint": "vehicle_data_cached", "requests": 32, "cost": 0.0}]}, "weekly": {"miles": 168.0, "notes": ["About 168.0 miles were recorded in the last 7 days.", "Estimated battery health is 95.4% of the original range you entered.", "Parked battery drain averages 0.40% per day across 3 parked intervals.", "Tire pressure deserves a look: Rear left.", "Latest FSD log: 940 of 1720 miles (54.7%).", "2 alerts in the last 7 days."], "from": 1797913977.5995822, "to": 1798518777.5995822}, "can_refresh": false, "mode": "both", "warnings": []}</script>
+</head>
+<body>
+<div id="demo-banner" class="demo-banner" hidden>Example data — this is a demo preview, not a real car.</div>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><div><p class="product">My Tesla Stats</p><h1 id="car-name">My car</h1><p id="last-reading">Loading…</p></div></div>
+    <div class="actions">
+      <span id="source" class="pill"></span>
+      <button id="refresh" class="primary online" type="button">Refresh now</button>
+      <label class="button online">Import export<input id="import-file" type="file" accept="application/json,.json" hidden></label>
+      <a id="offline-link" class="button online" href="/MyTeslaStats.html">Offline copy</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="notices" aria-live="polite"></div>
+  <nav aria-label="Dashboard sections">
+    <a href="#overview">Overview</a><a href="#insights">Insights</a><a href="#tires">Tires</a><a href="#trends">Trends</a><a href="#charging">Charging</a><a href="#fsd">FSD log</a><a href="#maintenance">Maintenance</a>
+  </nav>
+
+  <section id="overview" class="overview">
+    <article class="card battery-card">
+      <div class="eyebrow">Battery</div>
+      <div class="battery-main"><span id="battery">—</span><small>%</small></div>
+      <div class="bar"><div id="battery-bar"></div><i id="limit-marker"></i></div>
+      <div class="between"><span id="charging">—</span><span>Charge limit <b id="limit">—</b></span></div>
+    </article>
+    <div class="metrics">
+      <article class="card metric"><div class="eyebrow">Rated range</div><div class="value" id="range">—</div><div class="sub">Remaining</div></article>
+      <article class="card metric"><div class="eyebrow">Estimated full range</div><div class="value" id="full-range">—</div><div class="sub">Projected at 100%</div></article>
+      <article class="card metric"><div class="eyebrow">Odometer</div><div class="value" id="odometer">—</div><div class="sub">Total distance</div></article>
+      <article class="card metric"><div class="eyebrow">Cabin</div><div class="value" id="inside">—</div><div class="sub">Inside temperature</div></article>
+      <article class="card metric"><div class="eyebrow">Outside</div><div class="value" id="outside">—</div><div class="sub">Outside temperature</div></article>
+      <article class="card metric"><div class="eyebrow">Software</div><div class="value software" id="software">—</div><div class="sub">Installed version</div></article>
+    </div>
+  </section>
+
+  <section id="insights" class="card">
+    <div class="card-head"><div><h2>Weekly insights</h2><p>Built only from saved readings</p></div></div>
+    <ul id="weekly" class="insights"></ul>
+  </section>
+
+  <section class="grid three">
+    <article class="card"><div class="card-head"><div><h2>Battery health</h2><p>Compared with the original range you enter</p></div></div><div class="big" id="health">—</div><p class="sub" id="health-note"></p></article>
+    <article class="card"><div class="card-head"><div><h2>Parked drain</h2><p>When the odometer did not change</p></div></div><div class="big" id="drain">—</div><p class="sub" id="drain-note"></p></article>
+    <article class="card"><div class="card-head"><div><h2>Driving efficiency</h2><p>Rated range used per distance driven</p></div></div><div class="big" id="efficiency">—</div><p class="sub" id="efficiency-note"></p></article>
+  </section>
+
+  <section class="grid two">
+    <article class="card" id="tires">
+      <div class="card-head"><div><h2>Tire pressure</h2><p id="tire-unit">Pressures in psi</p></div><span id="tire-status" class="pill"></span></div>
+      <div id="tire-diagram" class="tire-diagram"></div>
+      <div id="tire-context" class="context"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Efficiency by outside temperature</h2><p>Rated range used per mile, grouped by temperature</p></div></div>
+      <div id="chart-temp"></div>
+    </article>
+  </section>
+
+  <section id="trends">
+    <div class="section-head"><div><h2>Trends</h2><p id="history-note"></p></div>
+      <label class="range-select">Show <select id="period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="0">All time</option></select></label>
+    </div>
+    <div class="grid two">
+      <article class="card"><div class="card-head"><div><h3>Tire pressure over time</h3><p>psi, with temperature-adjusted view in the tire notes</p></div></div><div id="chart-tires"></div></article>
+      <article class="card"><div class="card-head"><div><h3>Estimated full range</h3></div></div><div id="chart-range"></div></article>
+      <article class="card"><div class="card-head"><div><h3>Battery level</h3></div></div><div id="chart-battery"></div></article>
+      <article class="card"><div class="card-head"><div><h3>Distance per day</h3></div></div><div id="chart-miles"></div></article>
+    </div>
+  </section>
+
+  <section id="charging" class="grid two">
+    <article class="card"><div class="card-head"><div><h2>Charging</h2><p>Latest charge status, energy added, and charge rate</p></div></div><div id="charging-detail"></div></article>
+    <article class="card"><div class="card-head"><div><h2>Software history</h2><p>Versions seen in saved readings</p></div></div><div id="software-history" class="list"></div></article>
+  </section>
+
+  <section id="fsd" class="card">
+    <div class="card-head"><div><h2>FSD log</h2><p>Enter FSD distance and total distance from the car's stats screen.</p></div></div>
+    <form id="fsd-form" class="fsd-form online">
+      <label>Date<input id="fsd-date" name="date" type="date" required></label>
+      <label>FSD distance<input id="fsd-miles" type="number" min="0" step="any" required></label>
+      <label>Total distance<input id="fsd-total" type="number" min="0" step="any" required></label>
+      <button class="primary" type="submit">Save entry</button>
+    </form>
+    <div class="grid two inner"><div id="chart-fsd"></div><div id="fsd-table" class="table-wrap"></div></div>
+  </section>
+
+  <section id="maintenance" class="grid two">
+    <article class="card"><div class="card-head"><div><h2>Maintenance reminders</h2><p>Based on odometer and your intervals</p></div></div><div id="reminders"></div>
+      <form id="settings-form" class="settings online">
+        <label>Original full range (miles)<input id="original-range" type="number" min="0" step="any"></label>
+        <label>Tire rotation interval (miles)<input id="rotation-interval" type="number" min="1" step="any"></label>
+        <label>Odometer at last tire rotation<input id="rotation-last" type="number" min="0" step="any"></label>
+        <label>Cabin filter interval (miles)<input id="filter-interval" type="number" min="1" step="any"></label>
+        <label>Odometer at last cabin filter<input id="filter-last" type="number" min="0" step="any"></label>
+        <button type="submit">Save settings</button>
+      </form>
+    </article>
+    <article class="card"><div class="card-head"><div><h2>Recent alerts</h2><p id="alerts-note"></p></div></div><div id="alerts" class="list"></div></article>
+  </section>
+  <section class="grid two">
+    <article class="card"><div class="card-head"><div><h2>Service history</h2><p id="service-note"></p></div></div><div id="service" class="list"></div></article>
+    <article class="card" id="usage"><div class="card-head"><div><h2>API usage this month</h2><p id="usage-month"></p></div><div class="usage-total" id="usage-total">—</div></div><div class="bar"><div id="usage-bar"></div></div><div class="between"><span>$0</span><span>$8.00 cap</span></div><div id="usage-detail"></div></article>
+  </section>
+  <footer id="footer"></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const embedded=$("embedded-data");
+const offline=!!embedded;
+let data=null, csrf="", period=30;
+const colors=["#216b54","#3978b8","#d18432","#8c5aa8"];
+const tireNames={fl:"Front left",fr:"Front right",rl:"Rear left",rr:"Rear right"};
+const MI_TO_KM=1.609344;
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=String(text);if(cls)e.className=cls;return e;}
+function svg(tag,attrs,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=String(text);return e;}
+const has=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v));
+function num(v,d=1){return has(v)?Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";}
+function cfg(){return (data&&data.config)||{};}
+function tz(){return cfg().timezone||"UTC";}
+function distUnit(){return cfg().distance_unit==="km"?"km":"mi";}
+function dist(miles,d=0){if(!has(miles))return "—";const v=distUnit()==="km"?Number(miles)*MI_TO_KM:Number(miles);return num(v,d)+" "+distUnit();}
+function temp(f,c,d=0){
+  if(cfg().temperature_unit==="C"){return has(c)?num(c,d)+"°C":"—";}
+  return has(f)?num(f,d)+"°F":"—";
+}
+function time(t){
+  if(!has(t))return "—";
+  return new Intl.DateTimeFormat("en-US",{timeZone:tz(),month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(t*1000));
+}
+function shortTime(t){return new Intl.DateTimeFormat("en-US",{timeZone:tz(),month:"short",day:"numeric"}).format(new Date(t*1000));}
+function dateLabel(s){const p=String(s).split("-").map(Number);return new Intl.DateTimeFormat("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:"numeric"}).format(new Date(Date.UTC(p[0],p[1]-1,p[2])));}
+function set(id,text){$(id).textContent=text;}
+function clear(id){const e=$(id);e.replaceChildren();return e;}
+function empty(target,text){const e=typeof target==="string"?clear(target):target;e.replaceChildren(el("div",text,"empty"));return e;}
+function title(s){return String(s||"").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
+function notice(items){const n=clear("notices");items.forEach(x=>{if(typeof x==="string")x={text:x};n.append(el("div",x.text,"notice "+(x.type||"")));});}
+function value(id,text){set(id,text);}
+
+function car(){
+  const s=svg("svg",{viewBox:"0 0 120 230","aria-hidden":"true"});
+  s.append(svg("text",{x:60,y:12,"text-anchor":"middle",style:"font-size:9px;letter-spacing:1px"},"FRONT"));
+  [[17,48],[91,48],[17,158],[91,158]].forEach(p=>s.append(svg("rect",{x:p[0],y:p[1],width:13,height:36,rx:5,fill:"#34443b"})));
+  s.append(svg("path",{d:"M60 22 C88 22 96 40 97 65 L98 164 C98 193 88 211 60 213 C32 211 22 193 22 164 L23 65 C24 40 32 22 60 22Z",fill:"#e6ece6",stroke:"#8fa297","stroke-width":1.5}));
+  s.append(svg("path",{d:"M33 78 Q60 66 87 78 L82 101 Q60 96 38 101Z",fill:"#9fb3a7"}));
+  s.append(svg("path",{d:"M38 108 Q60 103 82 108 L82 153 Q60 158 38 153Z",fill:"#f7f8f5"}));
+  s.append(svg("path",{d:"M37 160 Q60 165 83 160 L80 179 Q60 185 40 179Z",fill:"#9fb3a7"}));
+  return s;
+}
+function dedupe(points){const m=new Map();points.forEach(p=>{if(has(p.y)&&has(p.x))m.set(p.x,p);});return Array.from(m.values()).sort((a,b)=>a.x-b.x);}
+function chart(id,series,opt){
+  opt=opt||{};
+  const root=clear(id);
+  series=series.map(s=>({...s,points:dedupe(s.points)}));
+  const all=series.flatMap(s=>s.points);
+  if(!all.length){empty(root,opt.empty||"No data yet. This chart fills in over time.");return;}
+  const W=540,H=220,L=46,R=16,T=16,B=32;
+  let xs=all.map(p=>p.x),ys=all.map(p=>p.y);
+  let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  if(opt.bar){minY=0;maxY=Math.max(1,maxY*1.12);}
+  else if(opt.fixed){[minY,maxY]=opt.fixed;}
+  else{const pad=Math.max((maxY-minY)*.18,opt.minPad||1);minY=Math.max(0,minY-pad);maxY=maxY+pad;}
+  const dates=Array.from(new Set(xs)).sort((a,b)=>a-b);
+  const X=x=>opt.bar?L+(dates.indexOf(x)+.5)*(W-L-R)/dates.length:(maxX===minX?(L+W-R)/2:L+(x-minX)/(maxX-minX)*(W-L-R));
+  const Y=y=>T+(1-(y-minY)/(maxY-minY||1))*(H-T-B);
+  const s=svg("svg",{viewBox:"0 0 "+W+" "+H,class:"chart",role:"img","aria-label":opt.label||"Chart"});
+  for(let i=0;i<=4;i++){const v=minY+(maxY-minY)*i/4,y=Y(v);s.append(svg("line",{x1:L,x2:W-R,y1:y,y2:y,stroke:"#e9ece6"}));s.append(svg("text",{x:L-8,y:y+4,"text-anchor":"end"},num(v,(maxY-minY)<8?1:0)));}
+  const ticks=opt.bar?dates:(maxX===minX?[minX]:[minX,(minX+maxX)/2,maxX]);
+  ticks.forEach((t,i)=>{
+    if(opt.bar && dates.length>6 && i!==0 && i!==dates.length-1 && i%Math.ceil(dates.length/4)!==0) return;
+    const label=opt.dateLabel?opt.dateLabel(t):shortTime(t);
+    s.append(svg("text",{x:X(t),y:H-8,"text-anchor":"middle"},label));
+  });
+  series.forEach(se=>{
+    if(opt.bar){
+      se.points.forEach(p=>{
+        const w=Math.min(38,Math.max(3,(W-L-R)/dates.length*.62));
+        const y=Y(p.y);
+        const r=svg("rect",{x:X(p.x)-w/2,y:y,width:w,height:Math.max(0,Y(0)-y),rx:3,fill:se.color});
+        r.append(svg("title",{},(p.label||"")+": "+num(p.y,2)));
+        s.append(r);
+      });
+    }else{
+      if(se.points.length>1)s.append(svg("polyline",{points:se.points.map(p=>X(p.x)+","+Y(p.y)).join(" "),fill:"none",stroke:se.color,"stroke-width":2.2}));
+      se.points.forEach(p=>{const c=svg("circle",{cx:X(p.x),cy:Y(p.y),r:3.4,fill:se.color,stroke:"#fff","stroke-width":1.2});c.append(svg("title",{},se.name+" · "+num(p.y,1)));s.append(c);});
+    }
+  });
+  root.append(s);
+  if(series.length>1){const leg=el("div",null,"legend");series.forEach(se=>{const a=el("span"),i=el("i");i.style.background=se.color;a.append(i,document.createTextNode(se.name));leg.append(a);});root.append(leg);}
+  if(!opt.bar && series.every(se=>se.points.length<2)) root.append(el("div","Current reading shown. This chart fills in over time.","chart-note"));
+}
+function dayStart(s){const p=s.split("-").map(Number);return Date.UTC(p[0],p[1]-1,p[2],12)/1000;}
+
+function render(){
+  const l=data.latest;
+  $("demo-banner").hidden=!data.demo;
+  set("car-name",data.car||"My car");
+  document.title=(data.car||"My Tesla Stats")+" · My Tesla Stats";
+  if(l){
+    set("last-reading","Last reading "+time(l.time)+(data.demo?" · example":""));
+    const src=$("source");
+    src.textContent=l.source==="vehicle_data"?"Live reading":"Cached reading";
+    src.className="pill "+(l.source==="vehicle_data"?"good":"");
+  }else{set("last-reading","No readings saved yet");set("source","No data");}
+  const g=k=>l?l[k]:null;
+  set("battery",has(g("battery"))?num(g("battery"),0):"—");
+  $("battery-bar").style.width=(has(g("battery"))?Math.max(0,Math.min(100,g("battery"))):0)+"%";
+  $("limit-marker").hidden=!has(g("limit"));
+  if(has(g("limit")))$("limit-marker").style.left=Math.max(0,Math.min(100,g("limit")))+"%";
+  set("limit",has(g("limit"))?num(g("limit"),0)+"%":"—");
+  set("charging",g("charging")||"No reading");
+  value("range",dist(g("range"),0));
+  value("full-range",dist(g("full_range"),0));
+  value("odometer",dist(g("odometer"),0));
+  value("inside",temp(g("inside"),g("inside_c")));
+  value("outside",temp(g("outside"),g("outside_c")));
+  set("software",g("software")||"—");
+
+  const weekly=clear("weekly");
+  (data.weekly&&data.weekly.notes||[]).forEach(n=>weekly.append(el("li",n)));
+  if(!weekly.childNodes.length) weekly.append(el("li","Insights appear after readings are saved."));
+
+  const h=data.health||{};
+  set("health",has(h.health_pct)?num(h.health_pct,1)+"%":(has(h.estimated_full_range)?dist(h.estimated_full_range,0):"—"));
+  set("health-note",has(h.health_pct)?"Estimated full range "+dist(h.estimated_full_range,0)+" versus original "+dist(h.original_range_miles,0)+".":"Enter the original full range in maintenance settings to estimate health.");
+  const d=data.drain||{};
+  set("drain",has(d.avg_pct_per_day)?num(d.avg_pct_per_day,2)+"%/day":"—");
+  set("drain-note",d.count?d.count+" parked interval"+(d.count===1?"":"s")+" with an unchanged odometer.":"Needs two parked readings at least 2 hours apart.");
+  const dr=data.driving||{};
+  set("efficiency",has(dr.rated_per_mile)?num(dr.rated_per_mile,2):"—");
+  set("efficiency-note",has(dr.rated_per_mile)?"Based on "+dist(dr.efficiency_miles,1)+" of driving.":"Needs driving between readings.");
+
+  const td=clear("tire-diagram"),c=el("div",null,"car");c.append(car());td.append(c);
+  let watch=false;
+  Object.keys(tireNames).forEach(k=>{
+    const t=l?l.tires[k]:null;
+    const leak=(data.leaks||{})[k]||{};
+    if(leak.status==="watch")watch=true;
+    const box=el("div",null,"tire "+k+(leak.status==="watch"?" warning":""));
+    box.append(el("div",tireNames[k],"name"));
+    const p=el("div",null,"pressure");p.append(document.createTextNode(t?num(t.psi,1):"—"),el("small","psi"));box.append(p);
+    let rec=t&&has(t.recommended)?"Recommended "+num(t.recommended,0)+" psi":"";
+    if(leak.status==="watch") rec="Check for a slow leak";
+    box.append(el("div",rec,"rec"));
+    td.append(box);
+  });
+  $("tire-status").textContent=!l?"No data":watch?"Check tires":"No leak signal";
+  $("tire-status").className="pill "+(!l?"":watch?"warn":"good");
+  const tc=clear("tire-context");
+  if(l){
+    tc.append(document.createTextNode("Outside "+temp(l.outside,l.outside_c)+" · Cabin "+temp(l.inside,l.inside_c)+". "));
+    tc.append(document.createTextNode("Leak checks compare pressure after adjusting it to 20°C, because pressure falls as air cools."));
+  }
+
+  const temps=(data.efficiency_temp||[]).filter(x=>has(x.rated_per_mile));
+  chart("chart-temp",[{name:"Rated per mile",color:colors[2],points:temps.map((x,i)=>({x:i+1,y:x.rated_per_mile,label:x.label}))}],
+    {bar:true,label:"Efficiency by temperature",dateLabel:i=>((data.efficiency_temp||[]).filter(x=>has(x.rated_per_mile))[i-1]||{}).label||"",empty:"Needs driving readings with outside temperature."});
+
+  renderCharts();
+  renderCharging();
+  renderFsd();
+  renderMaintenance();
+  renderUsage();
+  if(!offline){
+    $("refresh").hidden=!data.can_refresh;
+  }
+  set("footer",data.demo?"Example data for preview. It is not from a real vehicle.":(offline?"Offline copy generated "+time(data.generated_at)+".":"Times use "+tz()+". Read-only: the car is never woken and no commands are sent."));
+}
+
+function renderCharts(){
+  const cutoff=period?(data.generated_at-period*86400):0;
+  const h=data.history.filter(x=>x.time>=cutoff);
+  set("history-note",data.history.length+" saved reading"+(data.history.length===1?"":"s")+(data.history.length<2?" · Charts fill in over time":""));
+  chart("chart-tires",Object.keys(tireNames).map((k,i)=>({name:tireNames[k],color:colors[i],points:h.map(x=>({x:x.vehicle_time,y:x.tires[k].psi}))})),{unit:"psi",minPad:2,label:"Tire pressure"});
+  chart("chart-range",[{name:"Full range",color:colors[0],points:h.map(x=>({x:x.charge_time,y:x.full_range}))}],{minPad:8,label:"Estimated full range"});
+  chart("chart-battery",[{name:"Battery",color:colors[1],points:h.map(x=>({x:x.charge_time,y:x.battery}))}],{fixed:[0,100],label:"Battery level"});
+  const days=(data.driving.daily||[]).filter(d=>!cutoff||dayStart(d.date)>=cutoff);
+  chart("chart-miles",[{name:"Distance",color:colors[0],points:days.map(d=>({x:dayStart(d.date),y:distUnit()==="km"?d.miles*MI_TO_KM:d.miles,label:dateLabel(d.date)}))}],
+    {bar:true,dateLabel:shortTime,empty:"Distance appears after two readings with an odometer."});
+}
+function kv(root,k,v){const d=el("div",null,"kv");d.append(el("span",k),el("strong",v));root.append(d);}
+function renderCharging(){
+  const c=data.charging||{};
+  const root=clear("charging-detail");
+  kv(root,"Status",c.state||"—");
+  kv(root,"Energy added",has(c.energy_added)?num(c.energy_added,1)+" kWh":"—");
+  kv(root,"Charge rate",has(c.charge_rate)?dist(c.charge_rate,0)+"/h":"—");
+  kv(root,"Charger power",has(c.charger_power)?num(c.charger_power,0)+" kW":"—");
+  kv(root,"Charge sessions seen",(c.sessions||[]).length);
+  const sw=clear("software-history");
+  if(!(data.software||[]).length) empty(sw,"No software versions saved yet.");
+  (data.software||[]).forEach(x=>{const d=el("div",null,"list-item");d.append(el("strong",x.version),el("time",time(x.first_seen)));sw.append(d);});
+}
+function renderFsd(){
+  const entries=(data.fsd||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  chart("chart-fsd",[{name:"FSD share",color:colors[3],points:entries.filter(e=>e.total_miles>0).map(e=>({x:dayStart(e.date),y:e.fsd_miles/e.total_miles*100,label:dateLabel(e.date)}))}],
+    {label:"FSD share",fixed:[0,100],empty:"No FSD entries yet."});
+  const root=clear("fsd-table");
+  if(!entries.length){empty(root,"Add the numbers from the car's stats screen.");return;}
+  const t=el("table"),body=el("tbody");
+  entries.slice().reverse().forEach(e=>{
+    const row=el("tr");
+    [dateLabel(e.date),num(e.fsd_miles,0),num(e.total_miles,0),e.total_miles>0?num(e.fsd_miles/e.total_miles*100,1)+"%":"—"].forEach(v=>row.append(el("td",v)));
+    body.append(row);
+  });
+  t.append(body);root.append(t);
+}
+function renderMaintenance(){
+  const root=clear("reminders");
+  (data.reminders||[]).forEach(r=>{
+    const d=el("div",null,"kv");
+    let text="Set the odometer at the last service";
+    if(r.status==="due") text="Due now";
+    else if(r.status==="soon") text="Due in "+dist(r.remaining_miles,0);
+    else if(r.status==="ok") text=dist(r.remaining_miles,0)+" remaining";
+    d.append(el("span",r.label),el("strong",text));
+    root.append(d);
+  });
+  const c=cfg();
+  if(!offline && !data.demo){
+    $("original-range").value=c.original_range_miles??"";
+    $("rotation-interval").value=c.tire_rotation_interval_miles??"";
+    $("rotation-last").value=c.tire_rotation_last_odometer??"";
+    $("filter-interval").value=c.cabin_filter_interval_miles??"";
+    $("filter-last").value=c.cabin_filter_last_odometer??"";
+  }
+  const a=data.alerts||{items:[]};
+  set("alerts-note",a.collected_at?"Updated "+time(a.collected_at):"Times in "+tz());
+  const al=clear("alerts");
+  if(!a.items.length) empty(al,"No recent alerts.");
+  a.items.forEach(x=>{const d=el("div",null,"list-item");const left=el("div");left.append(el("strong",x.text||title(x.name)));d.append(left,el("time",time(x.time)));al.append(d);});
+  const s=data.service||{items:[]};
+  set("service-note",s.collected_at?"Updated "+time(s.collected_at):"Completed visits");
+  const sl=clear("service");
+  if(!s.items.length) empty(sl,"No service history yet.");
+  s.items.forEach(x=>{const d=el("div",null,"list-item");const left=el("div");left.append(el("strong",x.location||title(x.type)||"Service"));left.append(el("div",title(x.type)+(x.status?" · "+title(x.status):""),"sub"));d.append(left,el("time",x.time?shortTime(x.time):"—"));sl.append(d);});
+}
+function renderUsage(){
+  const u=data.usage||{cost:0,requests:0,limit:8,endpoints:[],month:""};
+  set("usage-month",(u.month||"")+" · UTC month");
+  set("usage-total","$"+num(u.cost,3));
+  $("usage-bar").style.width=Math.min(100,(u.cost/(u.limit||8))*100)+"%";
+  const d=clear("usage-detail");
+  d.append(el("div",num(u.requests,0)+" requests","sub"));
+}
+async function api(path,body){
+  const opt=body===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(body)};
+  const r=await fetch(path,opt);
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j.error||"Request failed.");
+  return j;
+}
+async function load(){data=await api("/api/data");csrf=data.csrf;render();}
+async function action(path,body){
+  try{const r=await api(path,body);await load();notice([{text:r.message}]);}
+  catch(e){notice([{text:e.message,type:"error"}]);}
+}
+$("period").addEventListener("change",e=>{period=Number(e.target.value);renderCharts();});
+if(offline){
+  document.body.classList.add("offline");
+  data=JSON.parse(embedded.textContent);
+  render();
+}else{
+  $("refresh").addEventListener("click",()=>action("/api/refresh",{}));
+  $("import-file").addEventListener("change",async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const content=await f.text();
+    await action("/api/import",{content});
+    e.target.value="";
+  });
+  $("fsd-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    await action("/api/fsd",{date:$("fsd-date").value,fsd_miles:$("fsd-miles").value,total_miles:$("fsd-total").value});
+  });
+  $("settings-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    await action("/api/settings",{
+      original_range_miles:$("original-range").value,
+      tire_rotation_interval_miles:$("rotation-interval").value,
+      tire_rotation_last_odometer:$("rotation-last").value,
+      cabin_filter_interval_miles:$("filter-interval").value,
+      cabin_filter_last_odometer:$("filter-last").value
+    });
+  });
+  load().catch(e=>notice([{text:e.message,type:"error"}]));
+}
+})();
+
+</script>
+</body>
+</html>

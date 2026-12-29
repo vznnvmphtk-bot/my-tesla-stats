@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>My Tesla Stats</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/dashboard.css">
@@ -23,9 +23,10 @@
   </div>
 </header>
 <main class="wrap">
+  <div id="sync-warnings" aria-live="polite"></div>
   <div id="notices" aria-live="polite"></div>
   <nav aria-label="Dashboard sections">
-    <a href="#overview">Overview</a><a href="#insights">Insights</a><a href="#tires">Tires</a><a href="#trends">Trends</a><a href="#charging">Charging</a><a href="#fsd">FSD log</a><a href="#maintenance">Maintenance</a>
+    <a href="#overview">Overview</a><a href="#insights">Insights</a><a href="#battery-health">Battery health</a><a href="#tires">Tires</a><a href="#trends">Trends</a><a href="#charging">Charging</a><a href="#fsd">FSD log</a><a href="#maintenance">Maintenance</a>
   </nav>
 
   <section id="overview" class="overview">
@@ -34,6 +35,7 @@
       <div class="battery-main"><span id="battery">—</span><small>%</small></div>
       <div class="bar"><div id="battery-bar"></div><i id="limit-marker"></i></div>
       <div class="between"><span id="charging">—</span><span>Charge limit <b id="limit">—</b></span></div>
+      <div id="status-pills" class="pill-row"></div>
     </article>
     <div class="metrics">
       <article class="card metric"><div class="eyebrow">Rated range</div><div class="value" id="range">—</div><div class="sub">Remaining</div></article>
@@ -51,9 +53,34 @@
   </section>
 
   <section class="grid three">
-    <article class="card"><div class="card-head"><div><h2>Battery health</h2><p>Compared with the original range you enter</p></div></div><div class="big" id="health">—</div><p class="sub" id="health-note"></p></article>
+    <article class="card"><div class="card-head"><div><h2>Battery health</h2><p>Compared with your original range or observed peak</p></div></div><div class="big" id="health">—</div><p class="sub" id="health-note"></p></article>
     <article class="card"><div class="card-head"><div><h2>Parked drain</h2><p>When the odometer did not change</p></div></div><div class="big" id="drain">—</div><p class="sub" id="drain-note"></p></article>
     <article class="card"><div class="card-head"><div><h2>Driving efficiency</h2><p>Rated range used per distance driven</p></div></div><div class="big" id="efficiency">—</div><p class="sub" id="efficiency-note"></p></article>
+  </section>
+
+  <section id="battery-health" class="card">
+    <div class="card-head"><div><h2>Battery health &amp; degradation</h2><p>Estimated from projected 100% rated range over time</p></div><span id="health-pill" class="pill"></span></div>
+    <div class="health-stats">
+      <div><div class="big" id="health-pct">—</div><div class="sub" id="health-pct-sub">Estimated health</div></div>
+      <div><div class="big" id="health-deg">—</div><div class="sub">Estimated degradation</div></div>
+      <div><div class="big" id="health-loss">—</div><div class="sub" id="health-loss-sub">Range loss from baseline</div></div>
+      <div><div class="big" id="health-rate">—</div><div class="sub" id="health-rate-sub">Annualized trend</div></div>
+    </div>
+    <div class="grid two inner">
+      <div>
+        <div id="health-summary"></div>
+        <form id="health-form" class="health-form online">
+          <label><span>Original 100% rated range (<span class="distance-unit">mi</span>)</span><input id="health-original-range" type="number" min="50" max="1000" step="any" inputmode="decimal" placeholder="Enter range when new" required></label>
+          <button class="primary" type="submit">Save baseline</button>
+          <button id="clear-baseline" type="button">Use observed peak</button>
+        </form>
+        <div id="health-context" class="context"></div>
+      </div>
+      <div>
+        <div class="card-head"><div><h3>Health over time</h3><p id="health-chart-sub">% of baseline 100% range; dashed line = 100%</p></div></div>
+        <div id="chart-health"></div>
+      </div>
+    </div>
   </section>
 
   <section class="grid two">
@@ -81,19 +108,36 @@
   </section>
 
   <section id="charging" class="grid two">
-    <article class="card"><div class="card-head"><div><h2>Charging</h2><p>Latest charge status, energy added, and charge rate</p></div></div><div id="charging-detail"></div></article>
-    <article class="card"><div class="card-head"><div><h2>Software history</h2><p>Versions seen in saved readings</p></div></div><div id="software-history" class="list"></div></article>
+    <article class="card">
+      <div class="card-head"><div><h2>Charging &amp; electricity cost</h2><p>Status, reconstructed sessions, and estimated spend</p></div><span id="charging-pill" class="pill"></span></div>
+      <div id="charging-alerts"></div>
+      <div id="charging-detail"></div>
+      <div id="charging-note" class="context"></div>
+      <div id="charging-tou"></div>
+      <div id="charging-sessions" class="table-wrap"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Software updates</h2><p>Installed firmware, pending update, and version history</p></div><span id="software-pill" class="pill"></span></div>
+      <div id="software-pending"></div>
+      <div id="software-history" class="list"></div>
+      <div id="software-note" class="context"></div>
+    </article>
   </section>
 
   <section id="fsd" class="card">
-    <div class="card-head"><div><h2>FSD log</h2><p>Enter FSD distance and total distance from the car's stats screen.</p></div></div>
+    <div class="card-head"><div><h2>FSD log</h2><p>Enter cumulative FSD distance and total distance from the car's stats screen. Software version is tagged automatically.</p></div><button id="fsd-export" type="button" hidden>Export CSV</button></div>
     <form id="fsd-form" class="fsd-form online">
       <label>Date<input id="fsd-date" name="date" type="date" required></label>
-      <label>FSD distance<input id="fsd-miles" type="number" min="0" step="any" required></label>
-      <label>Total distance<input id="fsd-total" type="number" min="0" step="any" required></label>
+      <label><span>FSD distance (<span class="distance-unit">mi</span>)</span><input id="fsd-miles" type="number" min="0" step="any" required></label>
+      <label><span>Total distance (<span class="distance-unit">mi</span>)</span><input id="fsd-total" type="number" min="0" step="any" required aria-describedby="fsd-prefill-note"></label>
+      <label>Note (optional)<input id="fsd-note" name="note" type="text" maxlength="160" placeholder="Optional note"></label>
       <button class="primary" type="submit">Save entry</button>
     </form>
-    <div class="grid two inner"><div id="chart-fsd"></div><div id="fsd-table" class="table-wrap"></div></div>
+    <p id="fsd-prefill-note" class="sub online fsd-help">Total distance is prefilled with the latest odometer. Change it to match the car's self-driving stats screen if needed.</p>
+    <div id="fsd-stat" class="fsd-stat"></div>
+    <div id="chart-fsd"></div>
+    <div id="fsd-table" class="table-wrap fsd-table"></div>
+    <p class="sub">CSV export stores distances in miles.</p>
   </section>
 
   <section id="maintenance" class="grid two">
@@ -104,10 +148,25 @@
         <label>Odometer at last tire rotation<input id="rotation-last" type="number" min="0" step="any"></label>
         <label>Cabin filter interval (miles)<input id="filter-interval" type="number" min="1" step="any"></label>
         <label>Odometer at last cabin filter<input id="filter-last" type="number" min="0" step="any"></label>
+        <label>Electricity rate ($/kWh)<input id="elec-rate" type="number" min="0" max="5" step="0.001" placeholder="Optional"></label>
+        <label>Off-peak rate ($/kWh)<input id="offpeak-rate" type="number" min="0" max="5" step="0.001" placeholder="Optional"></label>
+        <label>Off-peak start hour (0-23)<input id="offpeak-start" type="number" min="0" max="23" step="1"></label>
+        <label>Off-peak end hour (0-23)<input id="offpeak-end" type="number" min="0" max="23" step="1"></label>
+        <label>Charging loss (%)<input id="charge-loss" type="number" min="0" max="40" step="0.5"></label>
+        <label>Gas price ($/gal, optional)<input id="gas-price" type="number" min="0" max="20" step="0.01" placeholder="Optional"></label>
+        <label>Comparison MPG<input id="comp-mpg" type="number" min="5" max="100" step="1"></label>
         <button type="submit">Save settings</button>
       </form>
+      <form id="tou-form" class="tou-form online">
+        <details id="tou-details">
+          <summary>Multiple time-of-use periods (optional)</summary>
+          <p class="sub">All-in prices per kWh in the configured time zone. The first matching period applies; put specific periods before general ones. Unmatched times use the standard or off-peak rate above. Remove all periods to return to those rates.</p>
+          <div id="tou-editor"></div>
+          <button type="submit">Save time-of-use periods</button>
+        </details>
+      </form>
     </article>
-    <article class="card"><div class="card-head"><div><h2>Recent alerts</h2><p id="alerts-note"></p></div></div><div id="alerts" class="list"></div></article>
+    <article class="card"><div class="card-head"><div><h2>Recent alerts</h2><p id="alerts-note"></p></div><input id="alerts-filter" class="filter-input" type="search" placeholder="Filter alerts…" aria-label="Filter alerts"></div><div id="alerts" class="list"></div></article>
   </section>
   <section class="grid two">
     <article class="card"><div class="card-head"><div><h2>Service history</h2><p id="service-note"></p></div></div><div id="service" class="list"></div></article>

@@ -60,6 +60,7 @@ def build(root, now=None):
             rate = 0
             power = 0
         odo += driven
+        full = round(312.0 - i * (2.0 / 41) + math.sin(i / 3.0) * 0.45, 2)
         rated = full * battery / 100.0
         # Slow leak on rear left, partly masked by temperature.
         base_bar = 2.90
@@ -75,20 +76,31 @@ def build(root, now=None):
             if i >= idx:
                 version = ver
         stamp = int(t * 1000)
+        sw_update = ({"status": "downloading", "version": "2026.48.1", "download_perc": 65, "install_perc": 0, "expected_duration_sec": 2400}
+                     if i == 41 else {"status": "", "version": " ", "download_perc": 0, "install_perc": 0, "expected_duration_sec": 0})
         vehicle = {
             "timestamp": stamp, "odometer": round(odo, 1), "car_version": version,
-            "vehicle_name": "Example car",
+            "vehicle_name": "Example car", "locked": True, "sentry_mode": False,
+            "software_update": sw_update,
             "tpms_pressure_fl": tires["fl"], "tpms_pressure_fr": tires["fr"],
             "tpms_pressure_rl": tires["rl"], "tpms_pressure_rr": tires["rr"],
-            "tpms_rcp_front_value": 2.9, "tpms_rcp_rear_value": 2.9,
+            "tpms_rcp_front_value": None if i == 41 else 2.9,
+            "tpms_rcp_rear_value": None if i == 41 else 2.9,
+            **{("tpms_last_seen_pressure_time_" + key): (None if i == 41 else stamp) for key, _ in ts.TIRES},
         }
         data = {
             "charge_state": {
-                "timestamp": stamp, "battery_level": round(battery, 1), "battery_range": round(rated, 2),
-                "charging_state": state, "charge_limit_soc": 80, "charge_energy_added": energy,
+                "timestamp": stamp, "battery_level": round(battery, 1), "usable_battery_level": round(max(0, battery - (1 if outside < 2 else 0)), 1),
+                "battery_range": round(rated, 2), "charging_state": state, "charge_limit_soc": 80,
+                "charge_energy_added": energy, "charge_miles_added_rated": round(energy * 3.8, 1) if energy else 0,
                 "charge_rate": rate, "charger_power": power,
+                "scheduled_charging_mode": "StartAt", "scheduled_charging_pending": False,
+                "scheduled_charging_start_time_minutes": 30, "off_peak_charging_enabled": True,
+                "charge_port_door_open": charging, "charge_port_latch": "Engaged",
+                "conn_charge_cable": "SAE" if charging else "<invalid>",
             },
-            "climate_state": {"timestamp": stamp, "inside_temp": outside + 3, "outside_temp": round(outside, 1)},
+            "climate_state": {"timestamp": stamp, "inside_temp": outside + 3, "outside_temp": round(outside, 1),
+                              "is_climate_on": False, "is_preconditioning": False},
             "vehicle_state": vehicle,
         }
         con.execute(
@@ -131,5 +143,11 @@ def build(root, now=None):
         {"id": "demo3", "date": time.strftime("%Y-%m-%d", time.gmtime(now - 7 * 86400)), "fsd_miles": 790, "total_miles": 1510},
         {"id": "demo4", "date": time.strftime("%Y-%m-%d", time.gmtime(now - 1 * 86400)), "fsd_miles": 940, "total_miles": 1720},
     ]
+    versions_for_log = ["2026.38.4", "2026.38.4", "2026.44.2", "2026.44.2"]
+    notes = ["Example: weekly commute", "Example: highway trip", "", "Example: mixed city and highway driving"]
+    for entry, version, note in zip(fsd, versions_for_log, notes):
+        entry["software"] = version
+        if note:
+            entry["note"] = note
     (demo / "fsd.json").write_text(json.dumps(fsd, indent=2) + "\n", encoding="utf-8")
     return path

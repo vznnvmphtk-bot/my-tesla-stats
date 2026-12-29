@@ -142,18 +142,60 @@ class App:
                     values.append(n)
                 if values[0] > values[1]:
                     raise UserError("FSD distance cannot be greater than total distance.")
+                note = body.get("note")
+                if note is None:
+                    note = ""
+                if not isinstance(note, str):
+                    raise UserError("Enter the note as text.")
+                note = note.strip()
+                if len(note) > 160:
+                    raise UserError("The note can be at most 160 characters.")
+                software = None
+                tracker = analytics.read_db(self.root / "data" / "tesla.sqlite3")
+                history = analytics.build_history(tracker["snapshots"])
+                cfg = analytics.load_config(self.root)
+                tz = analytics.zone(cfg.get("timezone"))
+                import datetime as dt
+                # For a backdated entry, use the software known on that date.
+                today = dt.datetime.now(tz).date().isoformat()
+                for h in reversed(history):
+                    if not h.get("software"):
+                        continue
+                    day = dt.datetime.fromtimestamp(h["time"], tz).date().isoformat()
+                    if date >= today or day <= date:
+                        software = str(h["software"]).split(" ")[0][:60]
+                        break
+                entry = {"id": secrets.token_hex(8), "date": date, "fsd_miles": values[0], "total_miles": values[1]}
+                if software:
+                    entry["software"] = software
+                if note:
+                    entry["note"] = note
                 entries = [e for e in entries if e.get("date") != date]
-                entries.append({"id": secrets.token_hex(8), "date": date, "fsd_miles": values[0], "total_miles": values[1]})
+                entries.append(entry)
                 entries.sort(key=lambda e: e["date"])
-            path.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+            analytics.atomic_json(path, entries)
             export_html(self.root)
         return {"message": "FSD entry deleted." if delete else "FSD entry saved."}
 
     def settings(self, body):
         if self.demo:
             raise UserError("Demo settings are examples.")
-        cfg = analytics.save_config(self.root, body)
-        export_html(self.root)
+        body = dict(body)
+        if "original_range_miles" in body:
+            raw = body["original_range_miles"]
+            if raw is None or (isinstance(raw, str) and not raw.strip()):
+                body["original_range_miles"] = None
+            else:
+                value = analytics.positive(raw)
+                if value is None or not 50 <= value <= 1000:
+                    raise UserError("Original 100% rated range must be between 50 and 1,000 miles (about 80.5 to 1,609 km).")
+                body["original_range_miles"] = value
+        with self.lock:
+            try:
+                cfg = analytics.save_config(self.root, body)
+            except ValueError as e:
+                raise UserError(str(e)) from None
+            export_html(self.root)
         return {"message": "Settings saved.", "config": cfg}
 
 

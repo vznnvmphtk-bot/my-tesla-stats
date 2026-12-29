@@ -139,5 +139,21 @@ class StatsTests(unittest.TestCase):
                 self.assertNotIn(word, text, str(path))
 
 
+    def test_charging_costs_software_updates_and_csv_escape(self):
+        demo_data.build(self.root, now=1798600000.0)
+        d = analytics.collect(self.root, now=1798600000.0, demo=True)
+        self.assertGreater(d["charging"]["session_count"], 0)
+        self.assertIsNotNone(d["charging"]["spend"]["total_cost"])
+        self.assertIsNotNone(d["charging"]["gas_savings"])
+        self.assertIsNotNone(d["software_updates"]["pending"])
+        self.assertEqual(d["software_updates"]["pending"]["status"], "downloading")
+        self.assertIsNotNone(d["software_updates"]["avg_days_between_updates"])
+        self.assertIsNotNone(d["driving"]["projected_annual_miles"])
+        # Default non-demo config leaves electricity rate blank
+        self.assertIsNone(analytics.DEFAULTS["electricity_rate_kwh"])
+        # CSV formula-injection guard in dashboard.js
+        js_txt = (ROOT / "dashboard" / "dashboard.js").read_text(encoding="utf-8")
+        self.assertIn("/^[=+\\-@\\t\\r]/", js_txt)
+
 if __name__ == "__main__":
     unittest.main()

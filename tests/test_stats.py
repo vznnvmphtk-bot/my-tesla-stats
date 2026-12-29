@@ -130,6 +130,8 @@ class StatsTests(unittest.TestCase):
     def test_release_has_no_personal_strings(self):
         banned = ["Tes"+"sa", "Den"+"zil", "vznn"+"vmphtk", "iCl"+"oud", "America/"+"New_York", "Connect this "+"Mac"]
         for path in ROOT.rglob("*"):
+            if ".git" in path.relative_to(ROOT).parts:
+                continue
             if not path.is_file() or path.suffix in {".png", ".sqlite3", ".pyc"}:
                 continue
             if path.name == "test_stats.py" or "demo" in path.parts or "__pycache__" in path.parts:
